@@ -4,7 +4,15 @@ import persian from "react-date-object/calendars/persian";
 import persian_fa from "react-date-object/locales/persian_fa";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search, ChevronLeft, ChevronRight, Filter, Eye, Edit, FileSpreadsheet } from "lucide-react";
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Eye,
+  Edit,
+  FileSpreadsheet,
+} from "lucide-react";
 import { ApiResponse } from "./type";
 import { Header } from "./_components/header";
 import Link from "next/link";
@@ -117,7 +125,8 @@ export default function GuaranteesPage() {
     gcTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: true,
-    retry: false,  });
+    retry: false,
+  });
 
   useQuery<unknown>({
     queryKey: ["guarantees", page, appliedFilters],
@@ -154,7 +163,6 @@ export default function GuaranteesPage() {
       return res.json();
     },
 
-
     retry: false,
   });
 
@@ -172,43 +180,41 @@ export default function GuaranteesPage() {
   };
 
   const handleExportExcel = async () => {
-  try {
-    const params = new URLSearchParams({
-      ...(filters.type_garanty
-        ? { type_garanty: filters.type_garanty }
-        : {}),
-      ...(filters.status ? { status: filters.status } : {}),
-      ...(filters.search ? { search: filters.search } : {}),
-      ...(filters.from_date
-        ? { from_date: jalaliToGregorian(filters.from_date) ?? "" }
-        : {}),
-      ...(filters.to_date
-        ? { to_date: jalaliToGregorian(filters.to_date) ?? "" }
-        : {}),
-    });
+    try {
+      const params = new URLSearchParams({
+        ...(filters.type_garanty ? { type_garanty: filters.type_garanty } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.search ? { search: filters.search } : {}),
+        ...(filters.from_date
+          ? { from_date: jalaliToGregorian(filters.from_date) ?? "" }
+          : {}),
+        ...(filters.to_date
+          ? { to_date: jalaliToGregorian(filters.to_date) ?? "" }
+          : {}),
+      });
 
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/repairs-export?${params}`
-    );
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/repairs-export?${params}`,
+      );
 
-    if (!res.ok) {
-      throw new Error("خطا در دریافت فایل");
+      if (!res.ok) {
+        throw new Error("خطا در دریافت فایل");
+      }
+
+      const blob = await res.blob();
+
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `repairs-${Date.now()}.xlsx`;
+      a.click();
+
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
     }
-
-    const blob = await res.blob();
-
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `repairs-${Date.now()}.xlsx`;
-    a.click();
-
-    window.URL.revokeObjectURL(url);
-  } catch (error) {
-    console.error(error);
-  }
-};
+  };
 
   return (
     <div
@@ -475,14 +481,14 @@ export default function GuaranteesPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 mt-6">
-<button
-    type="button"
-    onClick={handleExportExcel}
-    disabled={isLoading}
-    className="
+          <div className="flex justify-center sm:justify-end gap-3 mt-6 flex-wrap text-[12px] sm:text-[14px]">
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              disabled={isLoading}
+              className="
       h-11
-      px-5
+      px-2
       rounded-xl
       border
       border-green-200
@@ -496,11 +502,10 @@ export default function GuaranteesPage() {
       gap-2
       transition
     "
-  >
-    <FileSpreadsheet size={18} />
-    خروجی اکسل
-  </button>
-
+            >
+              <FileSpreadsheet size={18} />
+              خروجی اکسل
+            </button>
 
             <button
               onClick={() => {
@@ -521,7 +526,7 @@ export default function GuaranteesPage() {
               }}
               className="
  h-11
-      px-6
+      px-2
       rounded-xl
       bg-orange-500
       hover:bg-orange-600
@@ -548,7 +553,7 @@ export default function GuaranteesPage() {
               disabled={isLoading}
               className="
       h-11
-      px-5
+      px-2
       rounded-xl
       border
       border-gray-300
@@ -680,7 +685,7 @@ min-w-[90px]
                       </td>
                       <td className="p-5">
                         <Link href={`/sendProduct/${item.id}`}>
-                          {item.status === "delivered" ? <Eye /> : <Edit/>}
+                          {item.status === "delivered" ? <Eye /> : <Edit />}
                         </Link>
                       </td>
                     </tr>
